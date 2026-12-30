@@ -87,6 +87,17 @@ The CYD has no GPS of its own. It uses the position relayed by wifi_node, so doc
 
 Every boot appends a line to `/bootlog.txt` on the SD card: why it restarted (`power-on`, `PANIC/abort`, `BROWNOUT`, a watchdog) and, for a crash, what it was doing (uptime, free heap, dedup entries). Read it with the USB command `boot log`. A reboot while scanning resumes the scan by itself, which is why session files restart a few seconds after boot.
 
+## Measuring speed
+
+Debug builds (the default) print `[timing]` lines to USB serial at 115200 baud. Watch them while you drive to find what is actually slow:
+
+- `[timing] setup() done N ms after boot` and `[boot] ... (SD ready N ms after boot)` — how long the CYD takes to come up and mount the card.
+- `[timing] first network N ms after scan start` — how long after START the first unique network is recorded (what you see as the count leaving 0).
+- `[timing] slow SD flush N ms` — a card write that stalled the shared SPI bus for more than 30 ms (this is what makes the screen and buttons feel laggy during a run).
+- `[upload] ... joined/failed after N ms`, `[upload] POST ... -> code (N ms, bytes)` — WiFi join time and each upload's transfer time (printed in every build).
+
+These cost nothing in a release build (set `WARDRIVE_DEBUG_ENABLED=0`). Send the serial capture from one drive and the slowest number points straight at the fix.
+
 ## What gets logged
 
 - **WiFi:** 2.4 GHz beacons and probe responses (channels 1–11). The ESP32-S3 can't hear 5 GHz.

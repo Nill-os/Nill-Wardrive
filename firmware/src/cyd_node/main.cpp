@@ -2090,8 +2090,20 @@ static void initSnifferRadio() {
 uint32_t cydFramesSniffed = 0; // for the heartbeat - proves the sniffer is alive
 uint32_t lastSdFlushMs = 0;
 
+// board #5018
+static uint32_t scanStartMs = 0;
+static bool firstNetTimed = false;
+static inline void noteFirstNetworkTiming() {
+	if (WARDRIVE_DEBUG && !firstNetTimed && scanStartMs != 0) {
+		firstNetTimed = true;
+		Serial.printf("[timing] first network %lu ms after scan start\n", (unsigned long)(millis() - scanStartMs));
+	}
+}
+
 static bool startScanning() {
 	wifiCountThisRun = 0;
+	scanStartMs = millis();
+	firstNetTimed = false;
 	bleCountThisRun = 0;
 	diagWifiLines = diagBleLines = diagBleLinesFix = diagPhonePosRows = 0;
 	cydBlePhoneLogged.clear();
@@ -3399,7 +3411,7 @@ static void handleIncomingLine(const String &line) {
 		bool isNew;
 		// The on-screen count is UNIQUE devices this run: a re-log of the same AP
 		// at a new spot (every 40 m) is a new CSV row but not a new device.
-		if (cydUniqueWifi.firstSeen(cydMacKeyFromString(bssid))) wifiCountThisRun++;
+		if (cydUniqueWifi.firstSeen(cydMacKeyFromString(bssid))) { wifiCountThisRun++; noteFirstNetworkTiming(); }
 		if (hasFix) {
 			wigleWifi.logWifi(bssid, ssid, authMode, iso, channel, freqMHz, rssi, lat, lon, alt, acc);
 			if (viaPhone) diagPhonePosRows++;
@@ -3677,6 +3689,7 @@ void setup() {
 	cydObsQueue = xQueueCreate(128, sizeof(CydWifiObservation));
 	initSnifferRadio();
 
+	if (WARDRIVE_DEBUG) Serial.printf("[timing] setup() done %lu ms after boot\n", (unsigned long)millis());
 	Serial.println("cyd_node ready");
 }
 
@@ -3842,7 +3855,7 @@ void loop() {
 	if (sdTaskDone && !sdTaskReported) {
 		sdTaskReported = true;
 		if (WARDRIVE_DEBUG) {
-			Serial.printf("[boot] sdOk=%d configOk=%d\n", sdOk, configOk);
+			Serial.printf("[boot] sdOk=%d configOk=%d (SD ready %lu ms after boot)\n", sdOk, configOk, (unsigned long)millis());
 		}
 		logEvent(!sdOk ? "SD card missing" : configOk ? "SD ok, config loaded" : "SD ok, no config.cfg", sdOk && configOk ? COLOR_GREEN : COLOR_RED);
 		if (configOk) applyBrightness();
@@ -4066,9 +4079,12 @@ void loop() {
 		// new size when it's flushed - so without this, a car power cut
 		// mid-drive left the whole run's file looking header-only.
 		if (millis() - lastSdFlushMs > SD_FLUSH_INTERVAL_MS) {
-			lastSdFlushMs = millis();
+			uint32_t flushStart = millis();
 			wigleWifi.flush();
 			wigleBle.flush();
+			lastSdFlushMs = flushStart;
+			if (WARDRIVE_DEBUG && millis() - flushStart > 30)
+				Serial.printf("[timing] slow SD flush %lu ms\n", (unsigned long)(millis() - flushStart));
 		}
 
 		CydWifiObservation obs;
@@ -4114,7 +4130,7 @@ void loop() {
 			wigleWifi.logWifi(bssid, ssid, authMode, iso, obs.channel, cydChannelToFreqMHz(obs.channel),
 							  obs.rssi, pLat, pLon, pAlt, pAcc);
 			if (viaPhone) diagPhonePosRows++;
-			if (cydUniqueWifi.firstSeen(cydMacToKey(obs.bssid))) wifiCountThisRun++; // unique devices this run
+			if (cydUniqueWifi.firstSeen(cydMacToKey(obs.bssid))) { wifiCountThisRun++; noteFirstNetworkTiming(); } // unique devices this run
 			pushApSighting(bssid, ssid, authMode, obs.rssi, true);
 			checkApAlert(bssid, ssid);
 			pushLogLine(String("[AP] ") + (ssid.length() > 0 ? ssid : bssid) + " " + String(obs.rssi) + "dB (cyd)", COLOR_CYAN);
