@@ -20,7 +20,7 @@ Source: [`android/`](../android) in this repo. It needs Android 8.0 or newer.
 Build it yourself (a signed release APK may be added later):
 
 ```
-git clone https://github.com/Nill-os/wardrive.git
+git clone https://github.com/Nill-os/Nill-Wardrive.git
 cd wardrive/android
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk

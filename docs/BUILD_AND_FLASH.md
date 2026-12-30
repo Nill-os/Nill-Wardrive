@@ -18,7 +18,7 @@ sudo usermod -aG dialout $USER
 ## 2. Get the code
 
 ```
-git clone https://github.com/Nill-os/wardrive.git
+git clone https://github.com/Nill-os/Nill-Wardrive.git
 cd wardrive/firmware
 ```
 

@@ -825,7 +825,7 @@ Three things this app does, one per tab:
 
 Needs PlatformIO on your PATH for flashing (pip install platformio).
 Reports are saved under ~/Wardrive_Reports.
-Full guides: github.com/Nill-os/wardrive/tree/main/docs
+Full guides: github.com/Nill-os/Nill-Wardrive/tree/main/docs
 """
 
 

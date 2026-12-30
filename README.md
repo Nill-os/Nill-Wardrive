@@ -83,7 +83,7 @@ A standalone car wardriving rig built from three cheap ESP32 boards. It logs 2.4
 8. **[Scaling the rig](docs/SCALING.md):** running more WiFi/BLE nodes - diagrams, wiring and numbering.
 
 ```
-git clone https://github.com/Nill-os/wardrive.git && cd wardrive
+git clone https://github.com/Nill-os/Nill-Wardrive.git && cd wardrive
 cd firmware && pio run -e wifi_node -t upload && pio run -e ble_node -t upload && pio run -e cyd_node -t upload
 cd ../android && ./gradlew :app:assembleDebug        # the phone app
 ```

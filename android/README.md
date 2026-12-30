@@ -41,7 +41,7 @@ To allow your own Organic Maps build, put its package name and the SHA-256 of it
 ## Build and install
 
 ```
-git clone https://github.com/Nill-os/wardrive.git
+git clone https://github.com/Nill-os/Nill-Wardrive.git
 cd wardrive/android
 ./gradlew :app:assembleDebug
 adb install -r app/build/outputs/apk/debug/app-debug.apk

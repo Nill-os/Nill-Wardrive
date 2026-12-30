@@ -4,7 +4,7 @@
 
 If you find a security issue in the firmware, the Android app, or the upload path, please report it privately rather than opening a public issue:
 
-- Use GitHub's **[private vulnerability reporting](https://github.com/Nill-os/wardrive/security/advisories/new)** (Security tab → Report a vulnerability), or
+- Use GitHub's **[private vulnerability reporting](https://github.com/Nill-os/Nill-Wardrive/security/advisories/new)** (Security tab → Report a vulnerability), or
 - open a normal issue that only says "security issue, please enable private reporting" without details, and the details can move to a private advisory.
 
 Please don't include a working exploit or a step-by-step extraction path in anything public. A description of the class of problem and how to reproduce it is enough to get started.
