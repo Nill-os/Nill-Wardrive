@@ -85,6 +85,9 @@ struct WardriveConfig {
 	uint32_t retentionDays = 0; // 0 = keep uploaded files forever (age-based cap off by default)
 	uint32_t minFreeMB = 1024;  // keep everything until free space drops below this, then delete oldest uploaded files; 0 = never delete for space
 	uint32_t channelHopMs = 150;
+	bool autoStartStop = true;      // start a run on movement, auto-stop when parked (see CONFIG.md)
+	double autoStartSpeedKmh = 8.0; // car speed that triggers motion auto-start
+	uint32_t autoStopIdleSec = 1800; // parked timeout before auto-stop; 0 = never
 	// CYD headline counters: 0 = WIGLE (WiFi) / WDGW (WiFi+BLE) upload framing
 	// (default), 1 = raw "found" counts: APs (WiFi) / BT (BLE) / ALL.
 	uint8_t countMode = 0;

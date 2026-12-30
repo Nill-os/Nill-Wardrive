@@ -31,6 +31,13 @@ led_color_fail=FF0000
 retention_days=0
 min_free_mb=1024
 channel_hop_ms=150
+# Motion auto start/stop. auto_start_stop=1: the rig starts a run by itself once
+# the car is moving (GPS speed over auto_start_speed_kmh after being stopped), so
+# you never have to tap START. auto_stop_idle_sec is how long parked (under 50 m
+# of movement) before it auto-stops; 0 disables auto-stop.
+auto_start_stop=1
+auto_start_speed_kmh=8
+auto_stop_idle_sec=1800
 # CYD headline counters: 0 = WIGLE (WiFi) / WDGW (WiFi+BLE), 1 = found APs / BT / ALL.
 count_mode=0
 # Password for service mode's log web server (user "wardrive"). The server is

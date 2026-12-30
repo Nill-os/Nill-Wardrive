@@ -62,7 +62,7 @@ Use the CYD's 4-pin **CN1** header. It is labelled `GND IO22 IO27 3.3V`.
 
 - Power each board from its own USB port (5 V). It's fine to run all three from one hub or car adapter.
 - **All grounds must be connected together.** Run the GND wire in each link even if everything shares one hub. Without it the serial links carry garbage.
-- In a car, an ignition-switched USB socket is ideal. If the socket is always on, the rig still stops itself after 30 minutes without movement (see [Using the rig](USING_THE_RIG.md#idle-auto-stop)).
+- In a car, an ignition-switched USB socket is ideal: the rig powers up when you start the car and starts scanning by itself once you drive off. If the socket is always on, it also stops itself after 30 minutes without movement (see [Motion auto start/stop](USING_THE_RIG.md#motion-auto-startstop)).
 
 ## Assembly
 

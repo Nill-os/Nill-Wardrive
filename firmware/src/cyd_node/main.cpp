@@ -3295,6 +3295,14 @@ static void handleIncomingLine(const String &line) {
 	// wifi_node no longer sends SCANSTATE here - this board owns the scan
 	// state, and wifi_node only reports its own idle auto-stop (IDLESTOP
 	// below). Adopting its SCANSTATE used to race the power-loss resume.
+	if (line == "AUTOSTART") {
+		if (!scanningActive) {
+			setScanning(true);
+			if (WARDRIVE_DEBUG) Serial.println("[link] wifi_node motion auto-start");
+			logEvent("motion - auto-started", COLOR_GREEN);
+		}
+		return;
+	}
 	if (line == "IDLESTOP") {
 		// wifi_node's idle auto-stop - the one scan-state change that starts
 		// there rather than here. Adopted like a local STOP, so it's persisted
@@ -3302,7 +3310,7 @@ static void handleIncomingLine(const String &line) {
 		if (scanningActive) {
 			setScanning(false);
 			if (WARDRIVE_DEBUG) Serial.println("[link] wifi_node idle auto-stop");
-			logEvent("idle 30 min - auto-stopped", COLOR_ORANGE);
+			logEvent("parked - auto-stopped", COLOR_ORANGE);
 		}
 		return;
 	}
@@ -3865,6 +3873,9 @@ void loop() {
 			scanningActive = true;
 			if (WARDRIVE_DEBUG) Serial.println("[boot] resuming scan from before power loss");
 			logEvent("resuming scan after power loss", COLOR_TEXT_DIM);
+		} else if (WARDRIVE_DEBUG) {
+			Serial.printf("[boot] not resuming: persisted scanning=%d sdOk=%d\n",
+						  statePrefs.getBool(STATE_PREFS_KEY, false) ? 1 : 0, sdOk ? 1 : 0);
 		}
 	}
 
@@ -3946,6 +3957,9 @@ void loop() {
 		snprintf(cfgLine, sizeof(cfgLine), "CFG:channelHopMs=%lu", (unsigned long)config.channelHopMs);
 		wifiLinkSend(cfgLine);
 		snprintf(cfgLine, sizeof(cfgLine), "CFG:ledBrightness=%u", (unsigned)config.ledBrightness);
+		wifiLinkSend(cfgLine);
+		snprintf(cfgLine, sizeof(cfgLine), "CFG:autoSS=%d,%d,%lu", config.autoStartStop ? 1 : 0,
+				 (int)(config.autoStartSpeedKmh * 10.0 + 0.5), (unsigned long)config.autoStopIdleSec);
 		wifiLinkSend(cfgLine);
 		relayBroadcastLedColors();
 	}

@@ -28,7 +28,7 @@ ble_node --UART 8/3--> wifi_node --UART 13/14--> cyd_node --BLE (USB fallback)--
 - **wifi_node → ble_node:** `START`, `STOP`, `OK`, `FAIL`, `LOWSTORAGE`, `SDOK` and `BLINKPHASE`, which keep ble_node's LED and scan state in step.
 - **wifi_node → cyd_node:**
   - `W,…` and `B,…` sightings, already geotagged.
-  - `EPOCH`, `SATS` and `CH` every 2 s, `GPSPOS` every 1 s, and `IDLESTOP` when idle auto-stop fires.
+  - `EPOCH`, `SATS` and `CH` every 2 s, `GPSPOS` every 1 s, `AUTOSTART` when motion auto-start fires, and `IDLESTOP` when idle auto-stop fires.
 - **cyd_node → wifi_node:**
   - `SDOK`, `CFG:channelHopMs=…` and `SCANSTATE`.
   - `START`, `OK` and `FAIL` (upload LED states), plus `BLINKPHASE` and `LOWSTORAGE`.
@@ -60,7 +60,7 @@ A wire has no handshake, so "link up" means wifi_node's broadcasts, sent every ~
 
 cyd_node is the authority on whether the rig is scanning. It stores that state in flash (NVS), so it survives power loss. It broadcasts `SCANSTATE` immediately on every change and every 2 s regardless. wifi_node adopts it and relays it to ble_node.
 
-wifi_node never sends its own scan state back; it only relays cyd_node's. The one exception is idle auto-stop, which wifi_node reports as an `IDLESTOP` event, and cyd_node applies like a local STOP. So whatever order the boards boot in, they converge on cyd_node's saved state within about 2 s.
+wifi_node never sends its own scan state back; it only relays cyd_node's. The exceptions are the two motion events it owns because it has the GPS: `IDLESTOP` when the car has been parked past the timeout, and `AUTOSTART` when the car starts moving. cyd_node applies each like a local STOP or START, so they are persisted and broadcast back out. Whatever order the boards boot in, they converge on cyd_node's saved state within about 2 s.
 
 Only a deliberate START or STOP is persisted. The temporary stop and restart around an upload is not saved, so a power cut mid-upload resumes whatever the user last asked for.
 

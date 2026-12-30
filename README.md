@@ -19,7 +19,7 @@ A standalone car wardriving rig built from three cheap ESP32 boards. It logs 2.4
 - **Automatic upload on arriving home** (geofence), or manual upload.
 - **Smart de-duplication:** distance-based for WiFi, per-run for BLE. It rides out GPS gaps of up to 15 s, and streams location-less sightings to the phone's live tools so they work indoors with no fix (those never enter the SD logs/uploads).
 - **Space-based retention:** every uploaded session is kept on the card until free space drops below ~1 GB, then the oldest uploaded files are trimmed; un-uploaded data is never deleted.
-- **Idle auto-stop** after 30 minutes parked, to protect the car battery.
+- **Motion auto start/stop** — the rig starts a run by itself once the car moves and auto-stops when parked (timeout configurable, default 30 minutes), to protect the car battery. Both can be turned off.
 - **Status LEDs** on every board, so you can read the rig without a screen.
 - **Detection alerts:** the rig and phone flag notable devices as you pass them - Flock cameras, Flipper Zeros, card skimmers, police body cams, smart glasses, action cams and WiFi Pineapples - each category togglable on its own. The car screen shows a red banner and flashes an LED; the phone speaks the alert and vibrates.
 - **Service mode:** park the rig on WiFi to download its session logs from any browser - no unplugging, no SD-card removal. Started from the phone app or a touch on the screen; scanning pauses while it's up.
@@ -48,7 +48,7 @@ A standalone car wardriving rig built from three cheap ESP32 boards. It logs 2.4
 | Storage | **~100 bytes per device row** - a 32 GB card holds tens of millions of sightings (years of driving); auto-trims the oldest uploaded files once free space drops below ~1 GB |
 | Power | **~1.5 A at 5 V** (~7.5 W) for the whole three-board rig |
 | Battery life | a **10,000 mAh** USB power bank runs the rig for roughly **4-4.5 hours** (~6,500 mAh usable at 5 V after boost-conversion losses ÷ 1.5 A) |
-| Idle auto-stop | **30 minutes** parked, to protect the car battery |
+| Motion auto start/stop | Starts on movement, stops after **30 minutes** parked (configurable); both optional |
 
 *(Capture rate, speed and battery-life figures are rough real-world estimates; the fixed specs above are the actual firmware settings.)*
 

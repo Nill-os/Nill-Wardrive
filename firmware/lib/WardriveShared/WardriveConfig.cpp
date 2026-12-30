@@ -53,6 +53,9 @@ bool loadWardriveConfig(const char *path, WardriveConfig &outCfg) {
 			uint32_t parsed = (uint32_t)value.toInt();
 			if (parsed >= 20 && parsed <= 5000) outCfg.channelHopMs = parsed; // sane floor/ceiling - outside this is almost certainly a typo, not intent
 		}
+		else if (key == "auto_start_stop") outCfg.autoStartStop = (value == "1" || value == "true" || value == "yes");
+		else if (key == "auto_start_speed_kmh") { double v = value.toDouble(); if (v > 0) outCfg.autoStartSpeedKmh = v; }
+		else if (key == "auto_stop_idle_sec") outCfg.autoStopIdleSec = (uint32_t)value.toInt();
 		else if (key == "service_password") outCfg.servicePassword = value;
 		else if (key == "alert_flock") outCfg.alertFlock = (value == "1" || value == "true");
 		else if (key == "alert_police") outCfg.alertPolice = (value == "1" || value == "true");

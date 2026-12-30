@@ -37,6 +37,7 @@
 
 #include "TimeUtils.h"
 #include "WardriveEspNow.h"
+#include "MotionAuto.h"
 
 
 // No local scanning-intent persistence on this board anymore - it's no
@@ -271,11 +272,14 @@ uint32_t lastChannelHopMs = 0;
 // an always-on 12V circuit is a real car-battery-drain risk, not just a
 // theoretical one. If GPS shows no meaningful movement for this long while
 // scanning, stop automatically, the same as if the button had been pressed.
-static const uint32_t IDLE_TIMEOUT_MS = 30UL * 60UL * 1000UL;
+static uint32_t idleTimeoutMs = 30UL * 60UL * 1000UL;
 static const double IDLE_MOVEMENT_THRESHOLD_M = 50.0;
 double idleAnchorLat = 0.0, idleAnchorLon = 0.0;
 bool idleAnchorSet = false;
 uint32_t idleAnchorSetMs = 0;
+static bool autoStartStop = true;
+static double autoStartSpeedKmh = 8.0;
+static MotionAutoState motionAuto;
 uint32_t lastHeartbeatMs = 0;
 uint8_t channelIndex = 0;
 uint8_t currentChannel = 1; // real value set by buildChannelPlan() in setup()
@@ -795,6 +799,16 @@ static void handleCydLinkLine(const String &line) {
 		}
 		BleLinkSerial.println(line); // relay onward to ble_node
 		if (WARDRIVE_DEBUG) Serial.printf("[cfg] LED colors ap=%06lX relayed\n", (unsigned long)ledColorAp);
+	} else if (line.startsWith("CFG:autoSS=")) {
+		String v = line.substring(11);
+		int c1 = v.indexOf(','), c2 = v.indexOf(',', c1 + 1);
+		if (c1 > 0 && c2 > 0) {
+			autoStartStop = v.substring(0, c1).toInt() != 0;
+			double spd = v.substring(c1 + 1, c2).toInt() / 10.0;
+			if (spd > 0) autoStartSpeedKmh = spd;
+			idleTimeoutMs = (uint32_t)v.substring(c2 + 1).toInt() * 1000UL;
+			if (WARDRIVE_DEBUG) Serial.printf("[cfg] autoSS on=%d speed=%.1f idleMs=%lu\n", autoStartStop, autoStartSpeedKmh, (unsigned long)idleTimeoutMs);
+		}
 	} else if (line.startsWith("SCANSTATE:")) {
 		// cyd_node's touchscreen (and its own phone-facing wdstream link) is
 		// the primary control surface now that the physical button is gone -
@@ -1062,6 +1076,18 @@ void loop() {
 		}
 	}
 
+	// board #5004
+	if (!scanningActive) {
+		if (autoStartStop && cydSdOk && gpsLive() && gps.speed.isValid()) {
+			if (motionAutoStep(motionAuto, gps.speed.kmph(), autoStartSpeedKmh) == MOTION_START) {
+				if (WARDRIVE_DEBUG) Serial.printf("[auto] motion %.1f km/h - requesting auto-start\n", gps.speed.kmph());
+				cydLinkSendf("AUTOSTART");
+			}
+		} else {
+			motionAuto.armed = false;
+		}
+	}
+
 	if (scanningActive) {
 		if (millis() - lastChannelHopMs > channelHopMs) {
 			lastChannelHopMs = millis();
@@ -1132,12 +1158,12 @@ void loop() {
 				idleAnchorLat = lat;
 				idleAnchorLon = lon;
 				idleAnchorSetMs = millis();
-			} else if (millis() - idleAnchorSetMs > IDLE_TIMEOUT_MS) {
+			} else if (idleTimeoutMs > 0 && millis() - idleAnchorSetMs > idleTimeoutMs) {
 				scanningActive = false;
 				flashLed(0, 255, 0, LED_FLICKER_MS, true);
 				cydLinkSendf("IDLESTOP");
 				relayScanStateToBleNode();
-				if (WARDRIVE_DEBUG) Serial.println("[idle] no movement for 30 minutes - auto-stopping to save power");
+				if (WARDRIVE_DEBUG) Serial.println("[idle] parked past timeout - auto-stopping to save power");
 			}
 		}
 	}

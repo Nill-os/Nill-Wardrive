@@ -23,6 +23,9 @@ screen_brightness=100
 screen_timeout_sec=0
 led_color_ap=FF00FF
 channel_hop_ms=150
+auto_start_stop=1
+auto_start_speed_kmh=8
+auto_stop_idle_sec=1800
 ```
 
 | Key | Required | Meaning |
@@ -42,6 +45,9 @@ channel_hop_ms=150
 | `screen_keep_on_scanning` | no | Keep the screen on while a run is active (`true`, default), or let it time out anyway (`false`). |
 | `led_color_ap` / `led_color_ble` / `led_color_ok` / `led_color_fail` | no | Status-LED colors on all three boards, hex `RRGGBB`. AP seen (default purple), BLE seen (cyan), ok/start/stop (green), error (red). |
 | `channel_hop_ms` | no | How long each board dwells on a channel before hopping. Default 150 (just over one beacon interval). wifi_node hops 1/6/11; the CYD sweeps 1–11. |
+| `auto_start_stop` | no | Start a run by itself once the car is moving, so you never have to tap START. `1`=on (default), `0`=off. Needs a live GPS fix, so it waits for the first fix after power-up. A STOP while you are already moving is respected — it won't auto-restart until you stop and drive off again. |
+| `auto_start_speed_kmh` | no | Speed the car must reach to trigger motion auto-start. Default 8 (≈5 mph). It arms once you are below half this, so GPS jitter while parked won't start a run. |
+| `auto_stop_idle_sec` | no | How long parked (under 50 m of movement, live GPS only) before the rig auto-stops to protect the battery. Default 1800 (30 minutes). `0` disables auto-stop. |
 | `count_mode` | no | CYD headline counters: `0` = WiGLE (WiFi) / WDGW (WiFi+BLE) (default), `1` = found APs / BT / ALL. Every counter is **unique devices this run** (an AP re-logged after you move 40 m is a new CSV row, not a new count). Also toggleable from the phone app's Settings, where the one **Counters show found APs / BT / ALL** setting switches the app's dashboard, the rig screen and the Organic Maps overlay together. |
 | `service_password` | no | Password for [service mode](USING_THE_RIG.md#service-mode-download-logs)'s log web server. The web page and downloads always require a password (HTTP basic auth, user `wardrive`). Leave this blank and the rig shows a fresh random 6-digit code on its screen and in the phone app each time service mode starts; set it for a fixed one. |
 | `alert_flock` / `alert_police` / `alert_skimmer` / `alert_flipper` / `alert_glasses` / `alert_actioncam` / `alert_pineapple` | no | Rig-side detection alerts: a red banner + LED flash on the CYD the first time each is seen in a run. `1`=on, `0`=off (default off). The phone app's DETECTION ALERTS toggles push these, so you normally set them there. |

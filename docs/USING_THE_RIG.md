@@ -68,9 +68,11 @@ Constant flicker in a busy area is normal.
 - The log files are flushed to the card every 5 seconds while scanning, so a power cut loses at most the last few seconds.
 - A file is marked as uploaded only after the server accepts it. A power cut mid-upload just means the file is retried next time.
 
-### Idle auto-stop
+### Motion auto start/stop
 
-If scanning is on and the GPS shows less than 50 m of movement for 30 minutes, wifi_node stops the rig and everything flashes green. This protects a car battery on an always-on USB socket. It only uses a live GPS fix, so a long tunnel or an underground car park won't trigger it.
+With `auto_start_stop=1` (the default), you don't have to tap START. Once the rig has a live GPS fix and the car reaches `auto_start_speed_kmh` (default 8 km/h, ≈5 mph) after being stopped, wifi_node starts a run by itself. It arms only while you are parked, so a STOP you tap while already driving is respected until you stop and drive off again. On an ignition-switched socket this is what brings the rig back after each power-up, so a run that didn't resume from saved state still starts as soon as you drive.
+
+If scanning is on and the GPS shows less than 50 m of movement for `auto_stop_idle_sec` (default 1800 s = 30 minutes), wifi_node stops the rig and everything flashes green. This protects a car battery on an always-on USB socket. Set `auto_stop_idle_sec=0` to never auto-stop. Auto-stop uses only a live GPS fix, so a long tunnel or an underground car park won't trigger it.
 
 ## Dock-mode uploads
 
