@@ -50,6 +50,7 @@ class SettingsActivity : AppCompatActivity() {
         binding.alertHackToolCheck.isChecked = settings.alertHackTool
         binding.autoUploadCheck.isChecked = settings.autoUploadOnWifi
         binding.tripModeCheck.isChecked = settings.tripMode
+        binding.autoStartOnCarCheck.isChecked = settings.autoStartOnCar
         binding.meshCollectCheck.isChecked = settings.meshCollect
         binding.meshBridgeCheck.isChecked = settings.meshBridge
         showMeshRadio()
@@ -311,6 +312,7 @@ class SettingsActivity : AppCompatActivity() {
         pushRigVisualSettings()
         pushRigNetworkSettings()
         settings.tripMode = binding.tripModeCheck.isChecked
+        settings.autoStartOnCar = binding.autoStartOnCarCheck.isChecked
         settings.meshCollect = binding.meshCollectCheck.isChecked
         settings.meshBridge = binding.meshBridgeCheck.isChecked
         if (settings.meshCollect && settings.meshRadioAddress.isEmpty()) {

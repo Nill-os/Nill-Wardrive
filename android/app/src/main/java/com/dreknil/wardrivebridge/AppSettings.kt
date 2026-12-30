@@ -105,6 +105,13 @@ class AppSettings(context: Context) {
         get() = prefs.getBoolean("mesh_bridge", false)
         set(value) = prefs.edit().putBoolean("mesh_bridge", value).apply()
 
+    /** Start a run automatically when the phone connects to Android Auto, and stop it on
+     *  disconnect. On Android 14 a background start may be refused, in which case ScanService
+     *  shows a tap-to-start notification instead (see startRun). */
+    var autoStartOnCar: Boolean
+        get() = prefs.getBoolean("auto_start_on_car", true)
+        set(value) = prefs.edit().putBoolean("auto_start_on_car", value).apply()
+
     /** Each radio's own node number as last confirmed by the radio ("address|nodeNum" lines), so
      *  it's excluded from the finds from the first second of a run (see ScanService.meshOwnNums). */
     private var meshOwnNodes: String

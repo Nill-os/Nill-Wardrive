@@ -89,6 +89,8 @@ Both apps show up on the car screen:
 
 The overlay text on the car map isn't tappable, because Android Auto doesn't allow taps on map drawings. Use the record button, or open Nill OS - Wardriver from the car launcher.
 
+**Auto start/stop:** with **Start/stop a run when the phone connects to Android Auto** on (Settings, on by default), the app starts a run when the phone connects to Android Auto and stops it on disconnect. On Android 14 the system can refuse to start a location service from the background; when it does, the app posts a **Tap to join its run** notification instead of starting silently, so one tap starts the run. The rig keeps its own motion auto-start regardless, so the rig logs the drive even if the phone only prompts.
+
 Sideloaded apps are hidden from Android Auto by default. To show them:
 
 1. Open Android Auto's settings.
