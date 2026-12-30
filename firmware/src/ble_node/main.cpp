@@ -19,7 +19,10 @@
 #include "WardriveEspNow.h"
 
 // Flip to false once the rig is proven out - see wifi_node/main.cpp for why.
-static constexpr bool WARDRIVE_DEBUG = true;
+#ifndef WARDRIVE_DEBUG_ENABLED
+#define WARDRIVE_DEBUG_ENABLED 1
+#endif
+static constexpr bool WARDRIVE_DEBUG = WARDRIVE_DEBUG_ENABLED;
 static const uint32_t HEARTBEAT_MS = 2000;
 
 // ---- Pin assignments (see README for wiring diagram) ----

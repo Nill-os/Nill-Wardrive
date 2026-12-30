@@ -95,7 +95,10 @@ static const char *resetReasonName(esp_reset_reason_t r) {
 }
 bool resumeScanningIntent = false;
 
-static constexpr bool WARDRIVE_DEBUG = true;
+#ifndef WARDRIVE_DEBUG_ENABLED
+#define WARDRIVE_DEBUG_ENABLED 1
+#endif
+static constexpr bool WARDRIVE_DEBUG = WARDRIVE_DEBUG_ENABLED;
 static const uint32_t HEARTBEAT_MS = 2000;
 
 // ---- Pin assignments (ESP32-2432S028 Dual USB / "CYD2USB" pinout) ----

@@ -54,7 +54,10 @@
 // Flip to false once the rig is proven out - this is the only source of
 // runtime status over serial (button clicks, GPS fix, upload results);
 // nothing else in this file prints during normal operation.
-static constexpr bool WARDRIVE_DEBUG = true;
+#ifndef WARDRIVE_DEBUG_ENABLED
+#define WARDRIVE_DEBUG_ENABLED 1
+#endif
+static constexpr bool WARDRIVE_DEBUG = WARDRIVE_DEBUG_ENABLED;
 static const uint32_t HEARTBEAT_MS = 2000;
 
 // Status batch to cyd_node (EPOCH/SATS/CH, which also doubles as the link
